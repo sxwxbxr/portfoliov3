@@ -1,7 +1,8 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ChevronRight } from "lucide-react"
-import PageLayout, { Section } from "@/components/PageLayout"
+import { PosterOpening, PosterPage } from "@/components/poster/PosterPage"
+import { Section } from "@/components/PageLayout"
 import { EmptyState } from "@/components/EmptyState"
 import { getBlogPosts } from "@/lib/data"
 import { getExternalArticles } from "@/lib/blog"
@@ -27,12 +28,9 @@ export default async function Blog() {
   ].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
 
   return (
-    <PageLayout site="portfolio"
-      label={copy.blog.label(blogPosts.length)}
-      title={copy.blog.title}
-      subtitle={copy.blog.subtitle}
-    >
-      <section className="sheet flex flex-col gap-10 pb-24 md:pb-32">
+    <PosterPage>
+      <PosterOpening title={copy.blog.title} motif="typewriter" label={copy.blog.label(blogPosts.length)} lead={copy.blog.subtitle} />
+      <section className="poster-sheet flex flex-col gap-10">
         {blogPosts.length > 0 ? (
           // A sequence, so: hairline-separated rows.
           <ol className="border-t border-edge-soft">
@@ -77,6 +75,6 @@ export default async function Blog() {
           </Link>
         )}
       </section>
-    </PageLayout>
+    </PosterPage>
   )
 }

@@ -42,7 +42,7 @@ App Router pages are in `app/`. Each top-level route has its own `page.tsx`. Dyn
 
 Tailwind CSS 4 with CSS variables defined in `app/globals.css` (oklch color tokens for light/dark themes). The `cn()` utility from `lib/utils.ts` merges Tailwind classes. Dark mode uses the `class` strategy via `next-themes`.
 
-Package pages with a picture of their own use the poster look: `components/packages/poster/stages.tsx` lists the packages, `poster.css` re-themes the shared classes inside `data-look="poster"`. The invoice findings on the Summand poster are checked against the validator with `npx tsx --test scripts/packages/summand-invoices.test.ts`.
+The portfolio pages and the package pages with a picture of their own use the poster look: `components/poster/poster.css` re-themes the shared classes inside `data-look="poster"`. Portfolio pages are framed by `PosterPage` and open with `PosterOpening`; each has a tool as its picture (`components/poster/motifs.ts`, a project without one of its own gets the punched cards). The turning tools and the loom are grey renderings under `public/posters/`, printed in dots by `components/poster/print.ts`; test: `npx tsx --test scripts/poster/turntable.test.ts`. `components/packages/poster/stages.tsx` lists the packages. The invoice findings on the Summand poster are checked against the validator with `npx tsx --test scripts/packages/summand-invoices.test.ts`.
 
 ### Contact form
 

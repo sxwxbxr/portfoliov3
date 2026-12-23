@@ -1,10 +1,10 @@
 import localFont from "next/font/local"
 
-/* Faces of the poster look. Not preloaded: the package page shares its route
-   with packages that do not use them. Licences: app/fonts/OFL.md. */
+/* Faces of the poster look. Not preloaded: the root layout is shared with
+   pages that do not use them. Licences: app/fonts/OFL.md. */
 
 const dela = localFont({
-  src: "../../../app/fonts/DelaGothicOne-latin.woff2",
+  src: "../../app/fonts/DelaGothicOne-latin.woff2",
   weight: "400",
   display: "swap",
   variable: "--font-dela",
@@ -13,7 +13,7 @@ const dela = localFont({
 })
 
 const krona = localFont({
-  src: "../../../app/fonts/KronaOne-latin.woff2",
+  src: "../../app/fonts/KronaOne-latin.woff2",
   weight: "400",
   display: "swap",
   variable: "--font-krona",
@@ -22,7 +22,7 @@ const krona = localFont({
 })
 
 const abril = localFont({
-  src: "../../../app/fonts/AbrilFatface-latin.woff2",
+  src: "../../app/fonts/AbrilFatface-latin.woff2",
   weight: "400",
   display: "swap",
   variable: "--font-abril",
@@ -31,7 +31,7 @@ const abril = localFont({
 })
 
 const archivo = localFont({
-  src: "../../../app/fonts/Archivo-Variable-latin.woff2",
+  src: "../../app/fonts/Archivo-Variable-latin.woff2",
   weight: "100 900",
   declarations: [{ prop: "font-stretch", value: "62% 125%" }],
   display: "swap",

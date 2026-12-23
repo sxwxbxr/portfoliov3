@@ -1,4 +1,4 @@
-import { type Box, type Printer, createPrinter, loadImage } from "../print"
+import { type Box, type Printer, createPrinter, loadImage } from "@/components/poster/print"
 import type { InvoiceKind } from "./invoices"
 import { type SheetFonts, drawSheet } from "./sheet"
 
@@ -6,6 +6,9 @@ const PICTURES = "/posters/summand/"
 /** Height of the machine picture for a width of 1. */
 const RATIO = 0.78
 const PULL_MS = 1900
+const HEADLIGHT: [number, number, number] = [0.655, 0.19, 0.42]
+/** Invoices along the whole way of the paper. */
+const SHEETS = 4.65
 
 /** What moves while an invoice is pulled in. */
 interface Pose {
@@ -63,6 +66,8 @@ export class Machine {
       pitch: (stacked ? 3.8 : 4.8) * coarse,
       lamp,
       feed: feed + this.scrolled,
+      sheets: SHEETS,
+      glow: HEADLIGHT,
       at: [x + shake, y + shake * 0.6, w, h],
       eyeAt: stacked ? OUT_OF_SIGHT : [width * 0.47, height * -0.02, width * 0.56, width * 0.56 * RATIO],
     })

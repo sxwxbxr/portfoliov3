@@ -14,13 +14,20 @@ export interface PrintSettings {
   scene: 0 | 1
   /** Distance between two dots. */
   pitch: number
-  /** 0 = headlights off, 1 = on. */
+  /** 0 = the picture with its lamps off, 1 = on. */
   lamp: number
-  /** How far the paper has run through, in sheets. */
+  /** How far the paper (or cloth) has run through, in sheets. */
   feed: number
+  /** How many sheets lie along the whole way the map describes. */
+  sheets: number
+  /** Light behind the picture: its place (0 to 1 each) and strength. */
+  glow: [x: number, y: number, strength: number]
   at: Box
   eyeAt: Box
 }
+
+/** A picture alone, without room, paper or second picture. */
+export const PLAIN = { scene: 0, lamp: 1, feed: 0, sheets: 1, glow: [0, 0, 0], eyeAt: [0, 0, 1, 1] } satisfies Partial<PrintSettings>
 
 export interface Printer {
   picture(slot: Slot, image: TexImageSource): void
@@ -35,7 +42,8 @@ const FRAGMENT = `#version 300 es
 precision highp float;
 out vec4 color;
 uniform vec2 size;
-uniform float dpr,pitch,lamp,feed,scene;
+uniform float dpr,pitch,lamp,feed,scene,sheets;
+uniform vec3 glow;
 uniform vec4 at,eyeAt;
 uniform sampler2D off,lit,map,sheet,eye;
 
@@ -53,9 +61,9 @@ void main(){
       float fade=smoothstep(0.,.35,e.x)*smoothstep(1.,.6,e.y);
       light+=c.r*c.a*.24*fade*(.55+.6*lamp);
     }
-    vec2 headlight=at.xy+at.zw*vec2(.655,.19);
-    light+=lamp*.42*exp(-length((p-headlight)*vec2(.8,1.5))/(at.z*.11));
+    light+=lamp*glow.z*exp(-length((p-at.xy-at.zw*glow.xy)*vec2(.8,1.5))/(at.z*.11));
   }
+  else if(glow.z>0.)light=glow.z*exp(-length(p-at.xy-at.zw*glow.xy)/(at.z*.16));
   vec2 q=(p-at.xy)/at.zw;
   if(inside(q)){
     vec4 c=mix(texture(off,q),texture(lit,q),lamp);
@@ -65,7 +73,7 @@ void main(){
       vec4 spot=texture(map,q);
       if(spot.a>.5){
         float along=(floor(spot.g*255.+.5)+spot.b)/255.;
-        c.r*=1.15*textureLod(sheet,vec2(spot.r,fract(along*4.65+feed)),.4).r;
+        c.r*=1.15*textureLod(sheet,vec2(spot.r,fract(along*sheets+feed)),.4).r;
       }
     }
     light=mix(light,clamp((c.r-.05)*1.28+.04,0.,1.),c.a);
@@ -78,7 +86,7 @@ void main(){
   if(scene>.5&&hash(floor(p/1.6))>.99955){ink=1.;light=max(light,.6);}
   float tone=mix(.2,.953,smoothstep(.05,.42,light));
   vec3 rgb=mix(vec3(.043),vec3(tone),ink);
-  float a=scene>.5?max(cover,ink):1.;
+  float a=max(cover,ink);
   color=vec4(rgb*a,a);
 }`
 
@@ -106,6 +114,16 @@ function coverCanvas(gl: WebGL2RenderingContext, program: WebGLProgram) {
   gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0)
 }
 
+/** One clear pixel, so a slot nobody fills prints nothing. */
+function emptyTexture(gl: WebGL2RenderingContext, unit: number): WebGLTexture {
+  const texture = gl.createTexture()!
+  gl.activeTexture(gl.TEXTURE0 + unit)
+  gl.bindTexture(gl.TEXTURE_2D, texture)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
+  return texture
+}
+
 function setSampling(gl: WebGL2RenderingContext, slot: Slot) {
   const wrap = slot === "sheet" ? gl.REPEAT : gl.CLAMP_TO_EDGE
   // The map holds coordinates, not colours: blending two of them points nowhere.
@@ -128,11 +146,11 @@ export function createPrinter(canvas: HTMLCanvasElement): Printer | null {
   const uniform = (name: string) => gl.getUniformLocation(program, name)
   const textures = SLOTS.map((slot, unit) => {
     gl.uniform1i(uniform(slot), unit)
-    return gl.createTexture()
+    return emptyTexture(gl, unit)
   })
-  const numbers = (["scene", "pitch", "lamp", "feed"] as const).map((n) => [n, uniform(n)] as const)
+  const numbers = (["scene", "pitch", "lamp", "feed", "sheets"] as const).map((n) => [n, uniform(n)] as const)
   const boxes = (["at", "eyeAt"] as const).map((n) => [n, uniform(n)] as const)
-  const [size, ratio] = [uniform("size"), uniform("dpr")]
+  const [size, ratio, glow] = [uniform("size"), uniform("dpr"), uniform("glow")]
 
   return {
     picture(slot, image) {
@@ -151,6 +169,7 @@ export function createPrinter(canvas: HTMLCanvasElement): Printer | null {
       gl.uniform2f(size, canvas.width, canvas.height)
       gl.uniform1f(ratio, dpr)
       for (const [name, location] of numbers) gl.uniform1f(location, settings[name])
+      gl.uniform3f(glow, ...settings.glow)
       for (const [name, location] of boxes) gl.uniform4f(location, ...settings[name])
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)

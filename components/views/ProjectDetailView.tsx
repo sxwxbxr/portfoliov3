@@ -3,7 +3,8 @@ import Image from "next/image"
 import { notFound } from "next/navigation"
 import { ArrowLeft, ChevronRight, Github } from "lucide-react"
 import { getProjectBySlug, getProjects, getCaseStudyBySlug } from "@/lib/data"
-import Navigation from "@/components/Navigation"
+import { PosterOpening, PosterPage } from "@/components/poster/PosterPage"
+import { motifOfProject } from "@/components/poster/motifs"
 import { Block } from "@/components/site/Block"
 import { ProjectDeepDive } from "@/components/project-deepdive/DeepDiveButton"
 import { AI_FEATURES_ENABLED } from "@/lib/features"
@@ -74,7 +75,7 @@ export async function ProjectDetailView({ slug, locale = "en" }: { slug: string;
   const technologies = (study?.technologies as string[] | undefined) ?? []
 
   return (
-    <div className="min-h-screen bg-ground" data-site="portfolio">
+    <PosterPage>
       <JsonLd
         data={breadcrumbList(
           [
@@ -85,11 +86,11 @@ export async function ProjectDetailView({ slug, locale = "en" }: { slug: string;
         )}
       />
       <JsonLd data={creativeWork({ ...project, tags }, locale)} />
-      <Navigation />
-
-      <div className="flex flex-col gap-14 pt-32 md:gap-20">
-        {/* ─── Hero ─── */}
-        <section className="sheet flex flex-col gap-6">
+      <PosterOpening
+        title={project.title}
+        motif={motifOfProject(slug)}
+        lead={project.shortDescription || undefined}
+        top={
           <Link
             href={localizePath("/projects", locale)}
             className="annotate inline-flex items-center gap-1.5 self-start transition-colors duration-150 hover:text-fg"
@@ -97,83 +98,47 @@ export async function ProjectDetailView({ slug, locale = "en" }: { slug: string;
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             {copy.projects.backToProjects}
           </Link>
+        }
+      >
+        <ul className="flex flex-wrap items-center gap-2">
+          {[client, duration, ...tags].filter(Boolean).map((tag) => (
+            <li key={tag} className="tab text-xs text-fg-muted">
+              {tag}
+            </li>
+          ))}
+        </ul>
 
-          <h1 className="display text-balance">{project.title}</h1>
-
-          {project.shortDescription && (
-            <p className="measure text-xl leading-snug text-fg-muted md:text-2xl">
-              {project.shortDescription}
-            </p>
-          )}
-
-          <div className="flex flex-wrap items-center gap-2">
-            {client && <span className="tab text-xs text-fg-muted">{client}</span>}
-            {duration && <span className="tab text-xs text-fg-muted">{duration}</span>}
-            {tags.map((tag) => (
-              <span key={tag} className="tab text-xs text-fg-muted">
-                {tag}
-              </span>
-            ))}
+        {/* Dead "#" links are not rendered at all — a button that goes
+            nowhere costs more credibility than a missing one. */}
+        {(hasDemoLink || hasRepoLink) && (
+          <div className="opening-links">
+            {hasDemoLink && (
+              <a href={project.demo} target="_blank" rel="noopener noreferrer" className="control control-primary">
+                {copy.projects.viewLive}
+                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )}
+            {hasRepoLink && (
+              <a href={project.github} target="_blank" rel="noopener noreferrer" className="control">
+                <Github className="h-4 w-4" aria-hidden="true" />
+                {copy.projects.sourceCode}
+              </a>
+            )}
           </div>
+        )}
+      </PosterOpening>
 
-          {/* Dead "#" links are not rendered at all — a button that goes
-              nowhere costs more credibility than a missing one. */}
-          {(hasDemoLink || hasRepoLink) && (
-            <div className="flex flex-wrap items-center gap-3">
-              {hasDemoLink && (
-                <a
-                  href={project.demo}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="control control-primary inline-flex items-center gap-1.5 py-2.5 pr-4 pl-5 text-sm"
-                >
-                  {copy.projects.viewLive}
-                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              )}
-              {hasRepoLink && (
-                <a
-                  href={project.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="control inline-flex items-center gap-2 py-2.5 pr-5 pl-4 text-sm"
-                >
-                  <Github className="h-4 w-4" aria-hidden="true" />
-                  {copy.projects.sourceCode}
-                </a>
-              )}
-            </div>
-          )}
-        </section>
-
-        {/* ─── Artwork in a flat card ─── */}
-        <section className="sheet">
-          <div className="cast p-3 md:p-4">
+        {/* The project's own picture. Without one the opening says enough. */}
+        {heroImage && (
+          <section className="poster-sheet project-picture">
             <div className="relative aspect-[16/9] w-full overflow-hidden rounded-sm bg-well">
-              {heroImage ? (
-                <Image
-                  src={heroImage}
-                  alt={project.title}
-                  fill
-                  sizes="(min-width: 1200px) 1200px, 100vw"
-                  className="object-cover"
-                  priority
-                />
-              ) : (
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-0 flex select-none items-center justify-center text-fg-subtle/25"
-                  style={{ fontSize: "clamp(6rem, 15vw, 14rem)" }}
-                >
-                  {project.title.charAt(0)}
-                </span>
-              )}
+              <Image src={heroImage} alt={project.title} fill sizes="100vw" className="object-cover" />
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* ─── Description ─── */}
-        <section className="sheet flex flex-col gap-10">
+        <section className="poster-sheet flex flex-col gap-10">
           <div className="measure flex flex-col gap-4">
             {(descriptionParagraphs.length
               ? descriptionParagraphs
@@ -197,8 +162,8 @@ export async function ProjectDetailView({ slug, locale = "en" }: { slug: string;
 
         {/* ─── Facts: the same data as the chips above, stated as plain text. ─── */}
         {facts.length > 0 && (
-          <section className="sheet">
-            <dl className="cast flex flex-col gap-3 p-6">
+          <section className="poster-sheet">
+            <dl className="flex flex-col gap-3">
               {facts.map((fact) => (
                 <div
                   key={fact.label}
@@ -255,8 +220,8 @@ export async function ProjectDetailView({ slug, locale = "en" }: { slug: string;
             {study?.testimonialQuote &&
               study.testimonialAuthor.trim() &&
               study.testimonialCompany.trim() && (
-                <section className="sheet pb-18 md:pb-24">
-                  <div className="cast flex flex-col gap-6 p-6 md:p-7">
+                <section className="poster-sheet">
+                  <div className="flex flex-col gap-6">
                     <blockquote className="text-xl leading-relaxed md:text-2xl">
                       &ldquo;{study.testimonialQuote}&rdquo;
                     </blockquote>
@@ -287,7 +252,7 @@ export async function ProjectDetailView({ slug, locale = "en" }: { slug: string;
         )}
 
         {/* ─── Pager ─── */}
-        <section className="sheet pb-24">
+        <section className="poster-sheet">
           <div className="flex flex-col items-stretch gap-4 md:flex-row md:items-center md:justify-between">
             <Link
               href={localizePath("/projects", locale)}
@@ -311,7 +276,6 @@ export async function ProjectDetailView({ slug, locale = "en" }: { slug: string;
             )}
           </div>
         </section>
-      </div>
-    </div>
+    </PosterPage>
   )
 }

@@ -1,0 +1,220 @@
+/* ══════════════════════════════════════════════════════════════════════
+   PORTFOLIO — the poster look (poster.css) on sweber.dev. Every page opens
+   on a title as large as its longest word allows and on one tool of the
+   weaver, printed in dots, that turns while the page scrolls.
+   ══════════════════════════════════════════════════════════════════════ */
+[data-site="portfolio"][data-look="poster"] {
+  & .text-xs { font-size: 0.875rem; }
+  & .lede { font-size: clamp(1.125rem, 1.4vw, 1.3125rem); }
+  & .poster-motif,
+  & .poster-photo { display: block; width: 100%; aspect-ratio: 1; pointer-events: none; }
+  /* Without WebGL2 the file itself is shown: one view of twenty, or the photograph. */
+  & .poster-motif[data-flat] { background: var(--picture) 50% 33.4% / 500% 400% no-repeat; }
+  & .poster-photo[data-flat] { background: var(--picture) center / cover no-repeat; }
+
+  &.poster-page { min-height: 100vh; padding-top: 6.5rem; }
+
+  /* ── Opening of a page ──────────────────────────────────────────────── */
+  & .opening {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    overflow: hidden;
+    container-type: inline-size;
+  }
+  & .opening-title,
+  & .pile-name {
+    margin: 0;
+    font: 400 min(calc(105cqw / var(--chars)), 12rem) / 0.96 var(--shout);
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    word-spacing: 0.12em;
+    text-wrap: balance;
+    transform: skewX(var(--slant));
+    transform-origin: 0 100%;
+  }
+  & .opening-desk { position: relative; z-index: 1; display: grid; gap: 0.75rem; }
+  & .opening-desk > p { font-size: clamp(1.0625rem, 1.4vw, 1.3125rem); line-height: 1.45; }
+  & .opening-desk .annotate { font-size: 0.9375rem; }
+  & .opening-links { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  & .opening-links .control { flex: 1 1 auto; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.625rem 1.25rem; }
+
+  @media (min-width: 54rem) {
+    /* A window high, and higher where there is more to read. */
+    & .opening { --high: clamp(38rem, 100svh - 7.5rem, 62rem); min-height: var(--high); }
+    & .opening-title { font-size: min(calc(105cqw / var(--chars)), calc(var(--high) * 0.27)); }
+    & .opening[data-title="long"] .opening-title { font-size: min(calc(105cqw / var(--chars)), calc(var(--high) * 0.115)); }
+    & .opening[data-title="very-long"] .opening-title { font-size: min(calc(105cqw / var(--chars)), calc(var(--high) * 0.088)); }
+    & .opening-picture {
+      position: absolute;
+      right: 2cqw;
+      bottom: 0;
+      width: min(calc(var(--high) * 0.78), 56cqw);
+    }
+    & .opening:not([data-title="short"]) .opening-picture { width: min(calc(var(--high) * 0.68), 48cqw); }
+    & .opening-desk { width: min(42cqw, 40rem); margin-top: auto; }
+    & .opening:not([data-title="short"]) .opening-desk { width: min(50cqw, 46rem); }
+  }
+
+  /* Uploaded pictures join the print. Their colours show on hover. */
+  & .project-picture img { filter: grayscale(1) contrast(1.15); transition: filter var(--dur-panel) var(--ease-out); }
+  & .project-picture:hover img { filter: none; }
+
+  /* ── The loom ───────────────────────────────────────────────────────── */
+  & .loom-company { font: 400 0.9375rem / 1.4 var(--wide); }
+  & .loom-name {
+    margin: 0;
+    font: 400 min(17.5vw, 10rem) / 0.92 var(--shout);
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    transform: skewX(var(--slant));
+    transform-origin: 0 100%;
+  }
+  & .loom-name > span:not(.sr-only) { display: block; }
+  & .loom .poster-press[data-flat] { background: url("/posters/loom/still.webp") 50% 30% / 110% auto no-repeat; }
+  & .loom .poster-gap { height: min(104vw, 40rem); }
+  & .loom-marks { position: relative; z-index: 1; margin-bottom: 0.75rem; }
+  & .loom-picks { display: grid; gap: 0.75rem; }
+  & .loom-picks .control { padding: 0.625rem 0.75rem; }
+  & .loom-go { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; }
+  @media (min-width: 54rem) {
+    & .poster-stage.loom { height: calc(100svh - 7.5rem); }
+    & .loom .poster-press[data-flat] { background-position: 88% 100%; background-size: auto 108%; }
+    & .loom .poster-gap { display: none; }
+    & .loom-company { position: absolute; left: 3.4cqw; top: 3.5cqh; font-size: min(1.5cqw, 3cqh); }
+    & .loom-name { position: absolute; left: 3.4cqw; top: 8cqh; font-size: min(13.4cqw, 25cqh); }
+    & .loom-marks { position: absolute; right: 1.5rem; top: 1.5rem; flex-direction: column; margin: 0; }
+    & .loom .poster-desk { width: min(35cqw, 31rem); }
+    & .loom-picks { grid-template-columns: repeat(3, 1fr); }
+    & .loom-picks .control { font-size: 0.9375rem; }
+  }
+
+  /* ── Home ───────────────────────────────────────────────────────────── */
+  & .control:has(> svg) { display: inline-flex; align-items: center; gap: 0.5rem; }
+  & .home-lead,
+  & .home-area { max-width: 46rem; margin-top: 1.5rem; font-size: clamp(1.125rem, 1.5vw, 1.4375rem); line-height: 1.45; }
+  & .home-services { display: grid; gap: var(--gap); margin-top: clamp(1.75rem, 3vw, 2.75rem); }
+  & .home-services > li { display: flex; flex-direction: column; gap: 0.875rem; padding: 1.5rem; }
+  & .home-services p { color: var(--fg-muted); line-height: 1.5; }
+  & .home-services .control { margin-top: auto; padding: 0.625rem 1rem; }
+  @media (min-width: 60rem) {
+    & .home-services { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  & .pile-title { padding: clamp(2rem, 6vw, 6rem) calc(var(--gap) + var(--inset)) clamp(1.5rem, 4vw, 4rem); }
+  & .pile-poster,
+  & .home-ask {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    overflow: hidden;
+    background: var(--dots), var(--ground);
+    container-type: inline-size;
+  }
+  & .pile-desk { position: relative; z-index: 1; display: grid; gap: 0.75rem; }
+  & .pile-desk > p { font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.45; }
+  & .pile-desk .control { padding: 0.75rem 1.25rem; justify-content: center; }
+  @media (min-width: 54rem) {
+    & .pile-poster,
+    & .home-ask {
+      --high: clamp(36rem, 100svh - 2 * var(--gap), 62rem);
+      min-height: var(--high);
+    }
+    & .pile-name { font-size: min(calc(105cqw / var(--chars)), calc(var(--high) * 0.19)); }
+    & .pile-name:not([data-title="short"]) { font-size: min(calc(105cqw / var(--chars)), calc(var(--high) * 0.13)); }
+    & :is(.pile-poster, .home-ask) .poster-motif {
+      position: absolute;
+      right: 3cqw;
+      bottom: 0;
+      width: min(calc(var(--high) * 0.72), 54cqw);
+    }
+    & .pile-name:not([data-title="short"]) + .poster-motif { width: min(calc(var(--high) * 0.62), 46cqw); }
+    & .pile-desk { width: min(38cqw, 34rem); margin-top: auto; }
+    /* Every second poster is set the other way round. */
+    & .pile-poster:nth-of-type(even) .pile-name { text-align: right; transform-origin: 100% 0; }
+    & .pile-poster:nth-of-type(even) .poster-motif { right: auto; left: 3cqw; }
+    & .pile-poster:nth-of-type(even) .pile-desk { margin-left: auto; }
+  }
+  /* Only where a whole poster fits the window, or its lower end could never be read. */
+  @media (min-width: 54rem) and (min-height: 40rem) {
+    & .pile-poster { position: sticky; top: var(--gap); }
+  }
+
+  & .home-split { display: grid; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+  & .home-text { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; font-size: clamp(1.0625rem, 1.35vw, 1.3125rem); line-height: 1.5; }
+  & .home-text .headline { font-size: min(5.4vw + 1rem, 88vw / var(--chars), 5.5rem); }
+  @media (min-width: 60rem) {
+    & .home-text .headline { font-size: min(5.4vw, 42vw / var(--chars), 5.5rem); }
+  }
+  & .home-text .control { padding: 0.75rem 1.25rem; }
+  & .home-metrics { display: flex; flex-wrap: wrap; gap: 0.75rem 2.5rem; }
+  & .home-metrics > div { display: flex; flex-direction: column-reverse; }
+  & .home-metrics dd { font: 400 clamp(2rem, 3.4vw, 3.25rem) / 1.1 var(--shout); }
+  & .home-stations { width: 100%; border-top: 2px solid var(--edge); }
+  & .home-stations > li { display: grid; grid-template-columns: 1fr auto; gap: 0 1.5rem; padding: 0.875rem 0; border-bottom: 2px solid var(--edge); }
+  & .home-stations b { font: 400 1.4375rem / 1.2 var(--fat); }
+  & .home-stations span { grid-row: 2; color: var(--fg-muted); }
+  & .home-stations small { font: 400 0.875rem / 1.7 var(--wide); text-align: right; }
+  @media (min-width: 60rem) {
+    & .home-split { grid-template-columns: 1fr 1fr; }
+    & .home-split[data-picture="right"] > .poster-motif { order: 2; }
+  }
+  & .home-questions { margin-top: clamp(1.75rem, 3vw, 2.75rem); }
+  & summary { font: 400 clamp(1.25rem, 1.9vw, 1.75rem) / 1.25 var(--fat); letter-spacing: 0; }
+}
+
+/* ── Motion while scrolling. Where the browser can tie an animation to an
+      element's way through the window, headings slide in, their second line
+      runs against them, and cards turn into place. Elsewhere, and under
+      reduced motion, everything stands. Only `translate`, `rotate` and
+      `scale` move, so layout never does. ─────────────────────────────── */
+[data-site="portfolio"] {
+  & .card-link {
+    rotate: var(--tilt, 0deg);
+    transition: background-color var(--dur-hover) var(--ease-out), rotate var(--dur-panel) var(--ease-out);
+  }
+  & .card-link:nth-child(3n + 1) { --tilt: -0.7deg; }
+  & .card-link:nth-child(3n + 2) { --tilt: 0.5deg; }
+  & .card-link:nth-child(3n) { --tilt: -0.3deg; }
+  & .card-link:is(:hover, :focus-visible, :focus-within) { --tilt: 0deg; }
+  & :is(.section-block, .poster-sheet) { overflow-x: clip; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-site="portfolio"] {
+      & .headline { animation: pf-pass linear both; animation-timeline: view(); }
+      & .headline-sub { animation: pf-counter linear both; animation-timeline: view(); }
+      /* Rows and cards only on the way in, so hover and focus stay theirs. */
+      & :is(.card-link, .def-grid, .home-services > li, .home-stations > li) {
+        animation: pf-land linear backwards;
+        animation-timeline: view();
+        animation-range: entry 0% entry 95%;
+      }
+      & :is(.card-link, .home-services > li):nth-child(3n + 2) { animation-range: entry 15% entry 110%; }
+      & :is(.card-link, .home-services > li):nth-child(3n) { animation-range: entry 30% entry 125%; }
+      & :is(.def-grid, .home-stations > li) { --turn: 0deg; --rise: 0rem; --slide: 5rem; }
+    }
+  }
+}
+@keyframes pf-pass {
+  0% { translate: -3vw 0; }
+  36%, 78% { translate: 0 0; }
+  100% { translate: 7vw 0; }
+}
+@keyframes pf-counter {
+  0% { translate: 12vw 0; }
+  40%, 78% { translate: 0 0; }
+  100% { translate: -9vw 0; }
+}
+@keyframes pf-land {
+  from {
+    translate: var(--slide, 0rem) var(--rise, 7rem);
+    rotate: var(--turn, calc(var(--tilt, 0.5deg) * 12));
+    scale: 0.94;
+  }
+  to {
+    translate: 0 0;
+    rotate: var(--tilt, 0deg);
+    scale: 1;
+  }
+}

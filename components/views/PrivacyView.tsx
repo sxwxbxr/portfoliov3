@@ -1,6 +1,7 @@
 import fs from "fs"
 import path from "path"
-import PageLayout, { Section } from "@/components/PageLayout"
+import { PosterOpening, PosterPage } from "@/components/poster/PosterPage"
+import { Section } from "@/components/PageLayout"
 import { ProseMarkdown } from "@/components/ProseMarkdown"
 import { getSiteSettings } from "@/lib/data"
 import { getCopy, localizePath, type Locale } from "@/lib/i18n"
@@ -29,25 +30,21 @@ export async function PrivacyView({ locale = "en" }: { locale?: Locale }) {
     )
 
   return (
-    <PageLayout site="portfolio"
-      label={copy.privacy.label}
-      title={copy.privacy.title}
-      subtitle={copy.privacy.subtitle}
-    >
+    <PosterPage>
+      <PosterOpening title={copy.privacy.title} motif="pin" label={copy.privacy.label} lead={copy.privacy.subtitle} />
       <JsonLd
         data={breadcrumbList(
           [{ name: locale === "de" ? "Datenschutzerklärung" : "Privacy policy", path: localizePath("/privacy", locale) }],
           locale
         )}
       />
-      <section className="sheet pb-24 md:pb-32">
+      <section className="poster-sheet">
         <Section>
-          {/* Long-form legal text: one plain column under a hairline. */}
-          <article className="border-t border-edge-soft pt-10">
+          <article>
             <ProseMarkdown>{content}</ProseMarkdown>
           </article>
         </Section>
       </section>
-    </PageLayout>
+    </PosterPage>
   )
 }

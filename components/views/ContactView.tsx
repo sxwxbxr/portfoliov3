@@ -1,5 +1,6 @@
 import { Github, Linkedin, Mail, MapPin, Phone, Clock } from "lucide-react"
-import PageLayout, { Section } from "@/components/PageLayout"
+import { PosterOpening, PosterPage } from "@/components/poster/PosterPage"
+import { Section } from "@/components/PageLayout"
 import { ContactForm } from "@/components/ContactForm"
 import { getSiteSettings } from "@/lib/data"
 import { getCopy, localizePath, type Locale } from "@/lib/i18n"
@@ -21,18 +22,15 @@ export async function ContactView({ locale = "en" }: { locale?: Locale }) {
   )
 
   return (
-    <PageLayout site="portfolio" ownAsk
-      label={copy.contact.label}
-      title={copy.contact.title}
-      subtitle={copy.contact.subtitle}
-    >
+    <PosterPage ownAsk>
+      <PosterOpening title={copy.contact.title} motif="phone" label={copy.contact.label} lead={copy.contact.subtitle} />
       <JsonLd
         data={breadcrumbList(
           [{ name: locale === "de" ? "Kontakt" : "Contact", path: localizePath("/contact", locale) }],
           locale
         )}
       />
-      <section className="sheet pb-24 md:pb-32">
+      <section className="poster-sheet">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.6fr]">
           {/* Left: the facts, as hairline rows */}
           <Section>
@@ -119,6 +117,6 @@ export async function ContactView({ locale = "en" }: { locale?: Locale }) {
           </Section>
         </div>
       </section>
-    </PageLayout>
+    </PosterPage>
   )
 }

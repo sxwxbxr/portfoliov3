@@ -10,7 +10,7 @@
 
 .name {
   margin: 0;
-  font-family: var(--font-syne), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--slab-face, var(--font-syne)), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   /* Syne at 800 runs about 1.25em a capital; --chars is the longest word.
      --slab-cap keeps two lines on a short screen where the parent sets it. */
   font-size: min(calc(73vw / var(--chars, 5)), var(--slab-cap, 23svh));

@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { ChevronRight } from "lucide-react"
-import PageLayout from "@/components/PageLayout"
+import { PosterOpening, PosterPage } from "@/components/poster/PosterPage"
 import { Block } from "@/components/site/Block"
 import { EmptyState } from "@/components/EmptyState"
 import { CareerExplorer } from "@/components/career/CareerExplorer"
@@ -41,11 +41,8 @@ export async function CareerView({ locale = "en" }: { locale?: Locale }) {
   )
 
   return (
-    <PageLayout site="portfolio"
-      label={copy.career.label(work.length, education.length)}
-      title={copy.career.title}
-      subtitle={copy.career.subtitle}
-    >
+    <PosterPage>
+      <PosterOpening title={copy.career.title} motif="drum" label={copy.career.label(work.length, education.length)} lead={copy.career.subtitle} />
       <JsonLd
         data={breadcrumbList(
           [{ name: locale === "de" ? "Werdegang" : "Career", path: localizePath("/career", locale) }],
@@ -56,14 +53,13 @@ export async function CareerView({ locale = "en" }: { locale?: Locale }) {
           One component, because the chart and the entries share a selection:
           the chart is an index into the page rather than a picture of it. */}
       {timeline.entries.length === 0 ? (
-        <section className="sheet pb-18 md:pb-24">
+        <section className="poster-sheet">
           <EmptyState label={copy.career.empty} title={copy.career.emptyTitle}>
             {copy.career.emptyBody}
           </EmptyState>
         </section>
       ) : (
         <Block
-          flush
           label={copy.career.timelineEyebrow(timeline.firstYear, timeline.lastYear)}
           title={copy.career.timelineTitle}
           sub={copy.career.timelineSub}
@@ -127,7 +123,7 @@ export async function CareerView({ locale = "en" }: { locale?: Locale }) {
         </Block>
       )}
 
-      <section className="sheet pb-24 md:pb-32">
+      <section className="poster-sheet">
         <Link
           href={localizePath("/about", locale)}
           className="control inline-flex items-center gap-1 py-2 pr-3 pl-4 text-sm"
@@ -136,6 +132,6 @@ export async function CareerView({ locale = "en" }: { locale?: Locale }) {
           <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </section>
-    </PageLayout>
+    </PosterPage>
   )
 }

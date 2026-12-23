@@ -2,6 +2,7 @@
 
 import type React from "react"
 import { useRef } from "react"
+import { fitWord, titleSize } from "@/components/poster/fit"
 import { motion, useInView, useReducedMotion } from "framer-motion"
 
 const EASE = [0.23, 1, 0.32, 1] as const
@@ -49,8 +50,8 @@ export function Block({ label, title, sub, lede, children, aside, id, flush }: B
         <div className="block-head">
           <p className="block-label">{label}</p>
           <div className="flex flex-col gap-6">
-            <h2 className="headline">
-              {title}
+            <h2 className="headline" {...(typeof title === "string" && { "data-title": titleSize(title), style: fitWord(title) })}>
+              <span className="headline-lead">{title}</span>
               {sub && <span className="headline-sub">{sub}</span>}
             </h2>
             {lede && <div className="lede flex flex-col gap-4">{lede}</div>}

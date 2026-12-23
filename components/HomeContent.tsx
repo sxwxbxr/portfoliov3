@@ -1,318 +1,230 @@
-"use client"
-
 import Link from "next/link"
-import { useRef } from "react"
 import { ArrowRight } from "lucide-react"
-import { useInView } from "framer-motion"
-import Navigation from "./Navigation"
-import JourneyStage, { type JourneyStation } from "./hero/JourneyStage"
-import stage from "./hero/JourneyStage.module.css"
-import type { LandmarkKind } from "./hero/landmarks"
-import type { SiteSettings } from "@/lib/data"
-import { useCopy, useLocale } from "@/components/LocaleProvider"
-import { localizePath } from "@/lib/i18n"
 import { home as homeEn } from "@/content/home/en"
 import { home as homeDe } from "@/content/home/de"
-import { servicePath, servicesOverview, servicesLabels } from "@/lib/services"
+import type { getExperience, getProjects, SiteSettings } from "@/lib/data"
+import { getCopy, localizePath, type Locale } from "@/lib/i18n"
+import { servicePath, servicesLabels, servicesOverview } from "@/lib/services"
+import { fitWord, titleSize } from "./poster/fit"
+import { PosterPage } from "./poster/PosterPage"
+import { LoomStage } from "./poster/loom/LoomStage"
+import { Motif, PrintedPhoto } from "./poster/Motif"
+import { SERVICE_MOTIFS, motifOfProject } from "./poster/motifs"
+import { PORTRAIT } from "./poster/portrait"
+import { FaqList } from "./site/FaqList"
 
-// ── Types ────────────────────────────────────────────
-interface Project {
-  id: number
-  title: string
-  shortDescription: string
-  description: string
-  image: string
-  tags: string[]
-  slug: string
-  github: string
-  demo: string
-  sortOrder: number
-  /** Resolved server-side; null when the asset is missing. */
-  imageSrc?: string | null
-}
+type Project = Awaited<ReturnType<typeof getProjects>>[number]
+type Experience = Awaited<ReturnType<typeof getExperience>>[number]
 
-interface ExperienceEntry {
-  id: number
-  company: string
-  role: string
-  period: string
-  current: boolean
-  description: string
-  responsibilities: string[]
-  sortOrder: number
-}
-
-interface BlogPost {
-  id: number
-  slug: string
-  title: string
-  excerpt: string
-  content: string
-  publishedAt: string
-  readTime: string
-  author: string
-  tags: string[]
-  image: string
-  featured: boolean
-}
-
-interface CaseStudy {
-  id: number
-  slug: string
-  title: string
-  client: string
-  industry: string
-  duration: string
-  team: string
-  challenge: string
-  solution: string
-  results: string[]
-  technologies: string[]
-  image: string
-  testimonialQuote: string
-  testimonialAuthor: string
-  testimonialCompany: string
-}
+/** The projects the home page shows, in this order. /projects lists them all. */
+const HOME_PROJECTS = [/flowlychat/, /home-network/, /questionnaire|fragebogen/, /migration/, /blogpilot/, /gotthard/]
+/** Shown when none of them is entered yet. */
+const FALLBACK_COUNT = 2
 
 interface HomeContentProps {
+  locale: Locale
   projects: Project[]
-  experience: ExperienceEntry[]
-  blogPosts: BlogPost[]
-  caseStudies: CaseStudy[]
+  experience: Experience[]
   settings: SiteSettings
 }
 
-/**
- * The projects the home page shows, in the order of the flight, and what
- * stands in the landscape for each (Seya, 2026-11-16). A project is found by
- * a word in its slug, so it appears as soon as it is entered in /admin,
- * whatever its exact title. /projects lists them all.
- */
-const HOME_PROJECTS: { slug: RegExp; kind: LandmarkKind }[] = [
-  { slug: /flowlychat/, kind: "mast" },
-  { slug: /home-network/, kind: "observatory" },
-  { slug: /questionnaire|fragebogen/, kind: "bridge" },
-  { slug: /migration/, kind: "storehouses" },
-  { slug: /blogpilot/, kind: "airship" },
-  { slug: /gotthard/, kind: "mountain" },
-]
-
-// ── Component ────────────────────────────────────────
-/**
- * The home page is one flight (see JourneyStage): every section it used to
- * stack under the hero is a station in the landscape now. The blog teaser
- * and the testimonial are switched off in lib/features.ts and have no
- * station; they need one if they come back.
- */
-export default function HomeContent({ projects, experience, settings }: HomeContentProps) {
-  const copy = useCopy()
-  const locale = useLocale()
-  const homeCopy = locale === "de" ? homeDe : homeEn
-  const services = servicesOverview(locale)
-  const serviceLabels = servicesLabels(locale)
-  // Should none of the slugs exist (a renamed entry), the flight still has
-  // its first two projects.
-  const chosen = HOME_PROJECTS.flatMap(({ slug, kind }) => {
-    const project = projects.find((p) => slug.test(p.slug))
-    return project ? [{ project, kind }] : []
-  })
-  const selectedProjects =
-    chosen.length > 0
-      ? chosen
-      : projects.slice(0, 2).map((project, i) => ({ project, kind: HOME_PROJECTS[i].kind }))
-
-  // Derived fallback metrics. Every number traces to a row that exists, so an
-  // empty site_settings row cannot produce a claim the content does not back.
-  const firstYear = experience
-    .map((e) => parseInt(e.period.match(/\d{4}/)?.[0] ?? "", 10))
-    .filter((n) => Number.isFinite(n))
-    .sort((a, b) => a - b)[0]
-
-  // A derived metric is only shown when it actually counts something.
-  // TODO(Seya): labels that need context, e.g. "Properties managed 150+",
-  // should be reworded in /admin/settings so a stranger understands them.
-  const heroMetrics =
-    settings.heroMetrics.length > 0
-      ? settings.heroMetrics
-      : [
-          ...(projects.length > 0
-            ? [{ value: String(projects.length), label: copy.home.metricProjects }]
-            : []),
-          ...(experience.length > 0
-            ? [{ value: String(experience.length), label: copy.home.metricEmployers }]
-            : []),
-          ...(firstYear
-            ? [
-                {
-                  value: copy.home.metricSinceValue(firstYear),
-                  label: copy.home.metricSince,
-                },
-              ]
-            : []),
-        ]
-
-  const current = experience.find((e) => e.current)
-  const arrow = <ArrowRight className="h-[0.9em] w-[0.9em]" aria-hidden="true" />
-
-  const stations: JourneyStation[] = [
-    {
-      key: "services",
-      kind: "windmill",
-      label: copy.nav.services,
-      title: services.servicesHeading,
-      children: (
-        <>
-          <p>{homeCopy.complement}</p>
-          <ul className={stage.rows}>
-            {services.services.map((service) => (
-              <li key={service.key}>
-                <strong>
-                  <Link href={servicePath(service.key, locale)}>{service.title}</Link>
-                </strong>
-                <span>{service.text}</span>
-              </li>
-            ))}
-          </ul>
-          <p>{homeCopy.serviceArea}</p>
-        </>
-      ),
-    },
-    ...selectedProjects.map(({ project, kind }) => ({
-      key: project.slug,
-      kind,
-      label: copy.home.workLabel,
-      title: project.title,
-      children: (
-        <>
-          <p>{project.shortDescription}</p>
-          {project.tags.length > 0 && (
-            <ul className={stage.tags}>
-              {project.tags.slice(0, 4).map((tag) => (
-                <li key={tag}>{tag}</li>
-              ))}
-            </ul>
-          )}
-          <Link href={localizePath(`/projects/${project.slug}`, locale)} className={stage.go}>
-            {copy.home.viewProject}
-            {arrow}
-          </Link>
-        </>
-      ),
-    })),
-    {
-      key: "about",
-      kind: "tree",
-      label: copy.home.introLabel,
-      title: copy.home.introTitle,
-      children: (
-        <>
-          <p>{copy.home.introLead}</p>
-          <p>{copy.home.introBody}</p>
-          {heroMetrics.length > 0 && (
-            <dl className={stage.figures}>
-              {heroMetrics.map((metric) => (
-                <div key={metric.label}>
-                  <dt>{metric.label}</dt>
-                  <dd>{metric.value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          <ul className={stage.tags}>
-            {copy.common.expertiseAreas.map((area) => (
-              <li key={area.category}>{area.category}</li>
-            ))}
-          </ul>
-          <Link href={localizePath("/about", locale)} className={stage.go}>
-            {copy.nav.about}
-            {arrow}
-          </Link>
-        </>
-      ),
-    },
-    ...(experience.length > 0
-      ? [
-          {
-            key: "career",
-            kind: "pagoda" as const,
-            floors: experience.length,
-            label: copy.home.careerLabel,
-            title: copy.home.careerTitle,
-            children: (
-              <>
-                {current && <p>{copy.home.currentRole(current.role, current.company)}</p>}
-                <ul className={`${stage.rows} ${stage.split}`}>
-                  {experience.map((entry) => (
-                    <li key={entry.company}>
-                      <strong>{entry.company}</strong>
-                      <small>{entry.period}</small>
-                      <span>{entry.role}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Link href={localizePath("/career", locale)} className={stage.go}>
-                  {copy.home.fullCareer}
-                  {arrow}
-                </Link>
-              </>
-            ),
-          },
-        ]
-      : []),
-    // Only questions with a finished answer. Pricing, prototype time and code
-    // ownership wait for TODO(Seya) in content/home.
-    ...(homeCopy.faq.length > 0
-      ? [
-          {
-            key: "faq",
-            kind: "lanterns" as const,
-            label: "FAQ",
-            title: serviceLabels.faq,
-            children: (
-              <div>
-                {homeCopy.faq.map((entry) => (
-                  <details key={entry.q}>
-                    <summary>{entry.q}</summary>
-                    <p>{entry.a}</p>
-                  </details>
-                ))}
-              </div>
-            ),
-          },
-        ]
-      : []),
-  ]
-
-  // The bar sits on the scene for as long as the stage is under it.
-  const heroRef = useRef<HTMLDivElement>(null)
-  const overHero = useInView(heroRef, { margin: "0px 0px -90% 0px", initial: true })
+/** The home page: a loom, and below it one poster for every part of the site. */
+export default function HomeContent({ locale, projects, experience, settings }: HomeContentProps) {
+  const copy = getCopy(locale)
+  const services = servicesOverview(locale).services
 
   return (
-    <div className="bg-ground" data-site="portfolio" data-ends-dark="" data-own-ask="">
-      <Navigation overlay={overHero} />
-
-      <div ref={heroRef}>
-        <JourneyStage
-          stations={stations}
-          services={services.services.map((service) => ({
-            key: service.key,
-            label: service.linkLabel,
-            href: servicePath(service.key, locale),
+    <PosterPage ownAsk>
+      <div className="poster-start">
+        <LoomStage
+          services={services.map(({ key, linkLabel }) => ({
+            key,
+            label: linkLabel,
+            href: servicePath(key, locale),
+            woven: copy.home.woven[key],
           }))}
           location={settings.contactLocation || copy.common.locationFallback}
-          status={
-            settings.heroAvailable
-              ? settings.heroAvailabilityLabel || copy.home.availabilityFallback
-              : undefined
-          }
-          email={settings.contactEmail || "info@sweber.dev"}
-          legal={[
-            { label: copy.nav.projects, href: localizePath("/projects", locale) },
-            { label: copy.nav.imprint, href: localizePath("/imprint", locale) },
-            { label: copy.nav.privacy, href: localizePath("/privacy", locale) },
-          ]}
+          status={settings.heroAvailable ? settings.heroAvailabilityLabel || copy.home.availabilityFallback : undefined}
         />
+        <Services locale={locale} />
+        <Projects locale={locale} projects={homeProjects(projects)} />
+        <Person locale={locale} metrics={metricsOf(settings, projects, experience, locale)} />
+        {experience.length > 0 && <Career locale={locale} experience={experience} />}
+        <Questions locale={locale} />
+        <Ask locale={locale} email={settings.contactEmail || "info@sweber.dev"} />
       </div>
-    </div>
+    </PosterPage>
+  )
+}
+
+function homeProjects(projects: Project[]): Project[] {
+  const chosen = HOME_PROJECTS.flatMap((slug) => projects.find((project) => slug.test(project.slug)) ?? [])
+  return chosen.length > 0 ? chosen : projects.slice(0, FALLBACK_COUNT)
+}
+
+/**
+ * Numbers about the work. Without any in site_settings they are counted from
+ * the rows that exist, so the page never claims more than its content backs.
+ */
+function metricsOf(settings: SiteSettings, projects: Project[], experience: Experience[], locale: Locale) {
+  if (settings.heroMetrics.length > 0) return settings.heroMetrics
+  const copy = getCopy(locale).home
+  const years = experience.map((e) => parseInt(e.period.match(/\d{4}/)?.[0] ?? "", 10)).filter(Number.isFinite)
+  return [
+    ...(projects.length > 0 ? [{ value: String(projects.length), label: copy.metricProjects }] : []),
+    ...(experience.length > 0 ? [{ value: String(experience.length), label: copy.metricEmployers }] : []),
+    ...(years.length > 0 ? [{ value: copy.metricSinceValue(Math.min(...years)), label: copy.metricSince }] : []),
+  ]
+}
+
+const arrow = <ArrowRight className="h-[1em] w-[1em] shrink-0" aria-hidden="true" />
+
+function Services({ locale }: { locale: Locale }) {
+  const { servicesHeading, services } = servicesOverview(locale)
+  const { complement, serviceArea } = locale === "de" ? homeDe : homeEn
+  return (
+    <section className="poster-sheet">
+      <h2 className="headline" style={fitWord(servicesHeading)}>{servicesHeading}</h2>
+      <p className="home-lead">{complement}</p>
+      <ul className="home-services">
+        {services.map(({ key, title, text, linkLabel }) => (
+          <li key={key} className="poster-box">
+            <Motif name={SERVICE_MOTIFS[key]} />
+            <h3>{title}</h3>
+            <p>{text}</p>
+            <Link href={servicePath(key, locale)} className="control">
+              {linkLabel}
+              {arrow}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p className="home-area">{serviceArea}</p>
+    </section>
+  )
+}
+
+/** Posters on a pile: each one slides over the last. */
+function Projects({ locale, projects }: { locale: Locale; projects: Project[] }) {
+  const copy = getCopy(locale)
+  if (projects.length === 0) return null
+  return (
+    <section className="pile" aria-labelledby="projects-title">
+      <h2 id="projects-title" className="headline pile-title" style={fitWord(copy.home.workTitle)}>
+        {copy.home.workTitle}
+      </h2>
+      {projects.map((project) => (
+        <article key={project.slug} className="poster-sheet pile-poster">
+          <h3 className="pile-name" data-title={titleSize(project.title)} style={fitWord(project.title)}>
+            {project.title}
+          </h3>
+          <Motif name={motifOfProject(project.slug)} />
+          <div className="pile-desk">
+            <p className="poster-box">{project.shortDescription}</p>
+            {project.tags.length > 0 && (
+              <ul className="poster-marks">
+                {project.tags.slice(0, 4).map((tag) => (
+                  <li key={tag} className="poster-box">
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link href={localizePath(`/projects/${project.slug}`, locale)} className="control control-primary">
+              {copy.home.viewProject}
+              {arrow}
+            </Link>
+          </div>
+        </article>
+      ))}
+    </section>
+  )
+}
+
+function Person({ locale, metrics }: { locale: Locale; metrics: { value: string; label: string }[] }) {
+  const copy = getCopy(locale)
+  return (
+    <section className="poster-sheet home-split">
+      <PrintedPhoto src={PORTRAIT} alt={copy.about.portraitAlt} />
+      <div className="home-text">
+        <h2 className="headline" style={fitWord(copy.home.introTitle)}>{copy.home.introTitle}</h2>
+        <p>{copy.home.introLead}</p>
+        <p>{copy.home.introBody}</p>
+        <dl className="home-metrics">
+          {metrics.map(({ value, label }) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <Link href={localizePath("/about", locale)} className="control">
+          {copy.nav.about}
+          {arrow}
+        </Link>
+      </div>
+    </section>
+  )
+}
+
+function Career({ locale, experience }: { locale: Locale; experience: Experience[] }) {
+  const copy = getCopy(locale)
+  const current = experience.find((entry) => entry.current)
+  return (
+    <section className="poster-sheet home-split" data-picture="right">
+      <Motif name="drum" />
+      <div className="home-text">
+        <h2 className="headline" style={fitWord(copy.home.careerTitle)}>{copy.home.careerTitle}</h2>
+        {current && <p>{copy.home.currentRole(current.role, current.company)}</p>}
+        <ol className="home-stations">
+          {experience.map((entry) => (
+            <li key={entry.id}>
+              <b>{entry.company}</b>
+              <span>{entry.role}</span>
+              <small>{entry.period}</small>
+            </li>
+          ))}
+        </ol>
+        <Link href={localizePath("/career", locale)} className="control">
+          {copy.home.fullCareer}
+          {arrow}
+        </Link>
+      </div>
+    </section>
+  )
+}
+
+/** Only questions with a finished answer. The others wait in content/home. */
+function Questions({ locale }: { locale: Locale }) {
+  const { faq } = locale === "de" ? homeDe : homeEn
+  if (faq.length === 0) return null
+  return (
+    <section className="poster-sheet">
+      <h2 className="headline" style={fitWord(servicesLabels(locale).faq)}>{servicesLabels(locale).faq}</h2>
+      <div className="home-questions">
+        <FaqList items={faq} />
+      </div>
+    </section>
+  )
+}
+
+function Ask({ locale, email }: { locale: Locale; email: string }) {
+  const copy = getCopy(locale).home
+  return (
+    <section className="poster-sheet home-ask">
+      <h2 className="pile-name" style={fitWord(copy.ctaTitle)}>
+        {copy.ctaTitle}
+      </h2>
+      <Motif name="phone" />
+      <div className="pile-desk">
+        <Link href={localizePath("/contact", locale)} className="control control-primary">
+          {copy.ctaButton}
+          {arrow}
+        </Link>
+        <a href={`mailto:${email}`} className="control">
+          {email}
+        </a>
+      </div>
+    </section>
   )
 }

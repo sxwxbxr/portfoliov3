@@ -1,7 +1,8 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowUpRight } from "lucide-react"
-import PageLayout, { Section } from "@/components/PageLayout"
+import { PosterOpening, PosterPage } from "@/components/poster/PosterPage"
+import { Section } from "@/components/PageLayout"
 import { EmptyState } from "@/components/EmptyState"
 import { getCaseStudies } from "@/lib/data"
 import { CASE_STUDIES_ENABLED } from "@/lib/features"
@@ -14,12 +15,9 @@ export default async function CaseStudies() {
   const caseStudies = await getCaseStudies()
 
   return (
-    <PageLayout site="portfolio"
-      label={copy.caseStudies.label(caseStudies.length)}
-      title={copy.caseStudies.title}
-      subtitle={copy.caseStudies.subtitle}
-    >
-      <section className="sheet flex flex-col gap-10 pb-24 md:pb-32">
+    <PosterPage>
+      <PosterOpening title={copy.caseStudies.title} motif="cards" label={copy.caseStudies.label(caseStudies.length)} lead={copy.caseStudies.subtitle} />
+      <section className="poster-sheet flex flex-col gap-10">
         {caseStudies.length > 0 ? (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {caseStudies.map((study, i) => (
@@ -57,6 +55,6 @@ export default async function CaseStudies() {
           <EmptyState>{copy.caseStudies.empty}</EmptyState>
         )}
       </section>
-    </PageLayout>
+    </PosterPage>
   )
 }

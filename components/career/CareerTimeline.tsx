@@ -114,7 +114,7 @@ export function CareerTimeline({ timeline, activeId, onActivate, onSelect }: Pro
             {years.map((year, i) => (
               <span
                 key={year}
-                className="annotate absolute -translate-x-1/2 tabular"
+                className="annotate absolute -translate-x-1/2 first:translate-x-0 last:-translate-x-full tabular"
                 style={{ left: pct(i / (years.length - 1)) }}
               >
                 {year}
@@ -177,7 +177,7 @@ function Bar({
     >
       <span
         className={[
-          "flex min-w-0 items-center gap-1.5 text-xs",
+          "flex min-w-0 items-center gap-1.5 text-sm",
           active || entry.current ? "text-fg" : entry.future ? "text-fg-subtle" : "text-fg-muted",
         ].join(" ")}
       >

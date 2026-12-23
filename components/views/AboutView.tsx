@@ -1,11 +1,12 @@
 import Link from "next/link"
-import Image from "next/image"
 import { ChevronRight } from "lucide-react"
-import PageLayout, { Section } from "@/components/PageLayout"
+import { PosterOpening, PosterPage } from "@/components/poster/PosterPage"
+import { Section } from "@/components/PageLayout"
 import { Block } from "@/components/site/Block"
 import { SkillGroups, groupByCategory, type SkillRow } from "@/components/SkillGroups"
 import { getEducationEntries, getSkills } from "@/lib/data"
-import { resolveImage } from "@/lib/project-image"
+import { PrintedPhoto } from "@/components/poster/Motif"
+import { PORTRAIT } from "@/components/poster/portrait"
 import { getCopy, localizePath, type Locale } from "@/lib/i18n"
 import { localizeEducation, localizeSkill } from "@/lib/i18n-data"
 import { JsonLd } from "@/components/JsonLd"
@@ -28,17 +29,13 @@ export async function AboutView({ locale = "en" }: { locale?: Locale }) {
   const skills = skillRows.map((k) => localizeSkill(k, locale))
   const hasSkills = skills.length > 0
   const skillGroupCount = groupByCategory(skills as SkillRow[], copy.about.uncategorised).length
-  const portrait = resolveImage("/seya-weber-portrait.jpg")
   // There is deliberately no CV download here. It is replaced by an opt-in
   // "send me the CV" checkbox on the contact form — see docs/CV_DELIVERY.md.
   // The point is that a CV should be requested, not lying on a public URL.
 
   return (
-    <PageLayout site="portfolio" ownAsk
-      label={copy.about.label}
-      title={copy.about.title}
-      subtitle={copy.about.subtitle}
-    >
+    <PosterPage ownAsk>
+      <PosterOpening title={copy.about.title} picture={<PrintedPhoto src={PORTRAIT} alt={copy.about.portraitAlt} pitch={5.4} />} label={copy.about.label} lead={copy.about.subtitle} />
       <JsonLd
         data={breadcrumbList(
           [{ name: locale === "de" ? "Über mich" : "About", path: localizePath("/about", locale) }],
@@ -47,7 +44,7 @@ export async function AboutView({ locale = "en" }: { locale?: Locale }) {
       />
       <JsonLd data={profilePage(locale)} />
       {/* ─── Bio ─── */}
-      <Section className="sheet pb-18 md:pb-24">
+      <Section className="poster-sheet">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.6fr_1fr]">
           <div className="measure flex flex-col gap-5">
             {copy.about.bio.map((paragraph, i) => (
@@ -64,22 +61,7 @@ export async function AboutView({ locale = "en" }: { locale?: Locale }) {
             ))}
           </div>
 
-          <div className="flex flex-col gap-5">
-            {portrait && (
-              <div className="well relative aspect-square w-full max-w-[320px] overflow-hidden">
-                {/* Square and capped at 320px: the photo is 640px, so it is never upscaled on 2x screens. */}
-                <Image
-                  src={portrait}
-                  alt={copy.about.portraitAlt}
-                  fill
-                  sizes="320px"
-                  className="object-cover"
-                  priority
-                />
-              </div>
-            )}
-
-            <dl className="cast flex flex-col gap-3 p-6">
+            <dl className="cast flex flex-col gap-3 self-start p-6">
               {facts.map((fact) => (
                 <div
                   key={fact.label}
@@ -90,7 +72,6 @@ export async function AboutView({ locale = "en" }: { locale?: Locale }) {
                 </div>
               ))}
             </dl>
-          </div>
         </div>
       </Section>
 
@@ -177,6 +158,6 @@ export async function AboutView({ locale = "en" }: { locale?: Locale }) {
           </Link>
         }
       />
-    </PageLayout>
+    </PosterPage>
   )
 }

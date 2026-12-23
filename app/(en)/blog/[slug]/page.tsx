@@ -1,4 +1,4 @@
-import Navigation from "@/components/Navigation"
+import { PosterPage } from "@/components/poster/PosterPage"
 import { JsonLd } from "@/components/JsonLd"
 import { ProseMarkdown } from "@/components/ProseMarkdown"
 import { getBlogPosts, getBlogPostBySlug } from "@/lib/data"
@@ -65,11 +65,9 @@ export default async function BlogPost({ params }: BlogPostPageProps) {
   const tags = post.tags as string[]
 
   return (
-    <div className="min-h-screen bg-ground" data-site="portfolio">
+    <PosterPage>
       <JsonLd data={blogPostStructuredData} />
-      <Navigation />
-
-      <div className="flex flex-col gap-14 pt-32 md:gap-20">
+      <div className="flex flex-col gap-14 pt-8 md:gap-20">
         {/* ─── Hero ─── */}
         <section className="sheet flex flex-col gap-6">
           <Link
@@ -173,6 +171,6 @@ export default async function BlogPost({ params }: BlogPostPageProps) {
           </div>
         </section>
       </div>
-    </div>
+    </PosterPage>
   )
 }

@@ -1,6 +1,9 @@
 import Link from "next/link"
 import { ChevronRight } from "lucide-react"
-import PageLayout, { Section } from "@/components/PageLayout"
+import { PosterOpening, PosterPage } from "@/components/poster/PosterPage"
+import { Motif } from "@/components/poster/Motif"
+import { SERVICE_MOTIFS } from "@/components/poster/motifs"
+import { Section } from "@/components/PageLayout"
 import { Block } from "@/components/site/Block"
 import { FaqList } from "@/components/site/FaqList"
 import { JsonLd } from "@/components/JsonLd"
@@ -50,7 +53,10 @@ export function ServicesView({ locale = "en" }: { locale?: Locale }) {
   const page = servicesOverview(locale)
   const labels = servicesLabels(locale)
   return (
-    <PageLayout site="portfolio" ownAsk label={copy.services.label} title={page.h1}>
+    <PosterPage ownAsk>
+      <PosterOpening title={page.h1} motif="scissors" lead={page.lead}>
+        <UpdatedAt date={page.updatedAt} label={labels.updated} locale={locale} />
+      </PosterOpening>
       <JsonLd
         data={breadcrumbList(
           [{ name: labels.overviewCrumb, path: localizePath("/services", locale) }],
@@ -62,20 +68,13 @@ export function ServicesView({ locale = "en" }: { locale?: Locale }) {
           page.services.map((s) => ({ name: s.title, path: servicePath(s.key, locale) }))
         )}
       />
-      <Section className="sheet flex flex-col gap-6 pb-18 md:pb-24">
-        <p className="measure lede">{page.lead}</p>
-        <UpdatedAt date={page.updatedAt} label={labels.updated} locale={locale} />
-      </Section>
-
       <Block label={num(1)} title={page.servicesHeading}>
         <div className="grid gap-3 lg:grid-cols-3">
           {page.services.map((service, i) => (
             <Section key={service.key} delay={i * 0.05} className="h-full">
               <article className="cast flex h-full flex-col gap-5 p-6 md:p-7">
-                <div className="flex flex-col gap-2">
-                  <span className="annotate">{copy.services.packageEyebrow(i + 1)}</span>
-                  <h3 className="text-lg tracking-tight">{service.title}</h3>
-                </div>
+                <Motif name={SERVICE_MOTIFS[service.key]} />
+                <h3>{service.title}</h3>
                 <p className="flex-1 text-sm leading-relaxed text-fg-muted">{service.text}</p>
                 <Link
                   href={servicePath(service.key, locale)}
@@ -109,7 +108,7 @@ export function ServicesView({ locale = "en" }: { locale?: Locale }) {
         sub={page.cta.text}
         aside={<ContactLink locale={locale}>{copy.services.startConversation}</ContactLink>}
       />
-    </PageLayout>
+    </PosterPage>
   )
 }
 
@@ -128,7 +127,11 @@ export function ServiceDetailView({ serviceKey, locale = "en" }: { serviceKey: S
   const next = () => num(++n)
 
   return (
-    <PageLayout site="portfolio" label={copy.services.label} title={service.h1}>
+    <PosterPage ownAsk>
+      <PosterOpening title={service.h1} motif={SERVICE_MOTIFS[serviceKey]} lead={service.lead}>
+        <ContactLink locale={locale}>{copy.services.startConversation}</ContactLink>
+        <UpdatedAt date={service.updatedAt} label={labels.updated} locale={locale} />
+      </PosterOpening>
       <JsonLd
         data={breadcrumbList(
           [
@@ -145,14 +148,6 @@ export function ServiceDetailView({ serviceKey, locale = "en" }: { serviceKey: S
         )}
       />
       {service.faq.length > 0 && <JsonLd data={faqPage(service.faq, path, locale)} />}
-
-      <Section className="sheet flex flex-col gap-6 pb-18 md:pb-24">
-        <p className="measure lede">{service.lead}</p>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <ContactLink locale={locale}>{copy.services.startConversation}</ContactLink>
-          <UpdatedAt date={service.updatedAt} label={labels.updated} locale={locale} />
-        </div>
-      </Section>
 
       <Block label={next()} title={labels.forWhom} lede={<p>{service.forWhomIntro}</p>}>
         <ul className="border-t border-edge-soft">
@@ -264,6 +259,6 @@ export function ServiceDetailView({ serviceKey, locale = "en" }: { serviceKey: S
         sub={service.cta.text}
         aside={<ContactLink locale={locale}>{copy.services.startConversation}</ContactLink>}
       />
-    </PageLayout>
+    </PosterPage>
   )
 }

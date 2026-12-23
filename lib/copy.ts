@@ -143,9 +143,6 @@ export const copy = {
     /** h1: the offer (what, for whom, where). */
     heroHeadline: "Weber Development",
     heroOffer: "Custom software and automation for SMEs in Eastern Switzerland.",
-    /** Lede under the h1: the person behind the offer. */
-    heroPerson:
-      "Behind it is Seya Weber, software development and project leadership from Bichwil SG.",
     /** The name set in light on the home page. One string, so it can become
      *  "Weber Development" the day the company starts. */
     heroName: "Seya Weber",
@@ -177,16 +174,13 @@ export const copy = {
     selectedWorkEyebrowCount: (n: number) =>
       `Selected work · ${n} ${plural(n, "project", "projects")}`,
     writingEyebrow: (n: number) => `Writing · ${n}`,
-    introLabel: "In short",
     introTitle: "Both sides of the table",
     introSub: "the requirement and the system",
-    workLabel: "Work",
     workTitle: "Selected projects",
     workSub: "across healthcare, energy and SaaS",
     expertiseLabel: "Expertise",
     expertiseTitle: "What I work with",
     expertiseSub: "from the plan to the pull request",
-    careerLabel: "Career",
     careerTitle: "Stations so far",
     careerSub: (since?: number) => (since ? `in the field since ${since}` : "and counting"),
     referenceLabel: "Reference",
@@ -197,6 +191,17 @@ export const copy = {
     ctaEyebrow: "From idea to delivery",
     ctaTitle: "Have a project in mind?",
     ctaButton: "Get in touch",
+    /** Why the page opens on a loom. */
+    weaver: "Weber is German for weaver. The threads here are workflows, data and people.",
+    /** The services as the loom weaves them: two short lines each. */
+    woven: {
+      "custom-software": ["CUSTOM", "SOFTWARE"],
+      "process-automation-ai": ["AUTO-", "MATION"],
+      "digital-project-leadership": ["PROJECT", "LEAD"],
+    },
+    loomPicture: (service: string) => `A loom weaves a cloth with the words: ${service}`,
+    loomPick: "What the loom weaves",
+    loomOpen: (service: string) => `More on ${service}`,
   },
 
   /** Strip above the navigation. */
@@ -317,7 +322,6 @@ export const copy = {
     title: "Services",
     subtitle:
       "Complex initiatives from idea to impact — with the right mix of strategy and execution.",
-    packageEyebrow: (n: number) => `Package ${String(n).padStart(2, "0")}`,
     enquire: "Enquire",
     modelsEyebrow: (n: number) => `Engagement · ${n} ${plural(n, "model", "models")}`,
     models: "Engagement models",

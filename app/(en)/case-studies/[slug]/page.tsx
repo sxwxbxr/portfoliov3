@@ -1,4 +1,4 @@
-import Navigation from "@/components/Navigation"
+import { PosterPage } from "@/components/poster/PosterPage"
 import { Block } from "@/components/site/Block"
 import { getCaseStudies, getCaseStudyBySlug } from "@/lib/data"
 import Link from "next/link"
@@ -39,10 +39,8 @@ export default async function CaseStudy({ params }: CaseStudyPageProps) {
   const technologies = study.technologies as string[]
 
   return (
-    <div className="min-h-screen bg-ground" data-site="portfolio">
-      <Navigation />
-
-      <div className="flex flex-col gap-14 pt-32 md:gap-20">
+    <PosterPage>
+      <div className="flex flex-col gap-14 pt-8 md:gap-20">
         {/* ─── Hero ─── */}
         <section className="sheet flex flex-col gap-6">
           <Link
@@ -163,6 +161,6 @@ export default async function CaseStudy({ params }: CaseStudyPageProps) {
           </div>
         </section>
       </div>
-    </div>
+    </PosterPage>
   )
 }

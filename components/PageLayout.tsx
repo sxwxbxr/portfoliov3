@@ -12,16 +12,9 @@ interface PageLayoutProps {
   title?: string
   subtitle?: string
   label?: string
-  /** "portfolio" puts the page in the portfolio's own colours and type and
-   *  opens it on the night scene (see globals.css). Package pages leave it
-   *  out; their layout sets the quieter "packages" look. */
-  site?: "portfolio"
   /** An opening of the page's own, set on the night scene in place of the
    *  title block. */
   opening?: React.ReactNode
-  /** The page ends on its own invitation to get in touch, so the footer
-   *  leaves its large one out. */
-  ownAsk?: boolean
 }
 
 /**
@@ -65,8 +58,7 @@ export function Section({
 }
 
 /**
- * A page's opening on the night scene of the home stage, at a smaller
- * size. The bar sits on the scene for as long as it is under it.
+ * A page's opening on the night scene. The bar sits on the scene for as long as it is under it.
  */
 function StagedOpening({ children }: { children: React.ReactNode }) {
   const stage = useRef<HTMLElement>(null)
@@ -91,14 +83,9 @@ export default function PageLayout({
   title,
   subtitle,
   label,
-  site,
   opening,
-  ownAsk,
 }: PageLayoutProps) {
   const reduce = useReducedMotion()
-  // Portfolio pages open on the night scene of the home stage.
-  const staged = Boolean(opening) || (site === "portfolio" && Boolean(title))
-
   const heading = (
     <motion.div
       className="flex flex-col gap-3"
@@ -106,7 +93,7 @@ export default function PageLayout({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.42, ease: [0.23, 1, 0.32, 1], delay: 0.05 }}
     >
-      {label && <span className={staged ? "block-label mb-3" : "annotate mb-3"}>{label}</span>}
+      {label && <span className="annotate mb-3">{label}</span>}
       <h1 className="display text-balance">{title}</h1>
       {subtitle && (
         <p className="measure text-xl leading-snug text-fg-muted md:text-2xl">{subtitle}</p>
@@ -115,10 +102,10 @@ export default function PageLayout({
   )
 
   return (
-    <div className="min-h-screen bg-ground" data-site={site} data-own-ask={ownAsk ? "" : undefined}>
-      {staged ? (
+    <div className="min-h-screen bg-ground">
+      {opening ? (
         <>
-          <StagedOpening>{opening ?? heading}</StagedOpening>
+          <StagedOpening>{opening}</StagedOpening>
           <div className="pt-16 md:pt-24">{children}</div>
         </>
       ) : (

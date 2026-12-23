@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react"
 import Link from "next/link"
 import { pkgPath } from "@/lib/packages/urls"
-import { type Box, type Printer, createPrinter, fitCanvas, loadImage } from "./print"
+import { type Box, PLAIN, type Printer, createPrinter, fitCanvas, loadImage } from "@/components/poster/print"
 
 export interface FleetEntry {
   slug: string
@@ -89,8 +89,7 @@ function printSign({ canvas, image }: Sign, plate: HTMLCanvasElement, printer: P
     pen.drawImage(image, ...(at.map((n) => n * scale) as Box))
     return
   }
-  printer.picture("off", image)
   printer.picture("lit", image)
-  printer.print(width, height, { scene: 0, pitch: 3.6, lamp: 0, feed: 0, at, eyeAt: [0, 0, 1, 1] })
+  printer.print(width, height, { ...PLAIN, pitch: 3.6, at })
   pen.drawImage(plate, 0, 0)
 }

@@ -14,9 +14,8 @@ import { CheckoutSuccess } from "@/components/packages/CheckoutSuccess"
 import { TrackedLink } from "@/components/packages/TrackedLink"
 import { YouTubeEmbed } from "@/components/packages/YouTubeEmbed"
 import { Fleet } from "@/components/packages/poster/Fleet"
-import { posterFonts } from "@/components/packages/poster/fonts"
 import { stageOf } from "@/components/packages/poster/stages"
-import "@/components/packages/poster/poster.css"
+import "@/components/poster/poster.css"
 import { getPackage, getPackages } from "@/lib/packages"
 import type { Package } from "@/lib/packages/schema"
 import { pkgPath, pkgUrl } from "@/lib/packages/urls"
@@ -545,7 +544,7 @@ export default async function PackagePage({ params }: Props) {
   )
 
   return Stage ? (
-    <div data-look="poster" className={posterFonts}>
+    <div data-look="poster">
       {page}
     </div>
   ) : (

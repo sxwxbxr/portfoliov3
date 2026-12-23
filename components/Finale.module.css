@@ -160,3 +160,51 @@
     display: none;
   }
 }
+
+/* ── Under a portfolio page the foot is printed like the page above it. ── */
+:global(body:has([data-site="portfolio"])) .finale {
+  --ground: #0b0b0b;
+  --plate: #0b0b0b;
+  --plate-hi: #262626;
+  --fg: #f3f3f3;
+  --fg-muted: #c9c9c9;
+  --fg-subtle: #b9b9b9;
+  --edge: #7d7d7d;
+  --edge-mid: #b9b9b9;
+  --edge-soft: #6d6d6d;
+  --signal: #f3f3f3;
+  --signal-fg: #0b0b0b;
+  --radius-ctl: 1rem;
+  --slab-face: var(--font-dela);
+
+  margin-top: 0;
+  background: none;
+  font-family: var(--font-archivo), Arial, sans-serif;
+  font-weight: 500;
+  font-stretch: 112%;
+  filter: none;
+}
+:global(body:has([data-site="portfolio"])) .finale::before,
+:global(body:has([data-site="portfolio"])) .scene,
+:global(body:has([data-site="portfolio"])) .askLabel {
+  display: none;
+}
+:global(body:has([data-site="portfolio"])) .askTitle {
+  max-width: none;
+  font: 400 clamp(2.375rem, 9vw, 9rem) / 0.96 var(--shout);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  transform: skewX(var(--slant));
+  transform-origin: 0 100%;
+}
+:global(body:has([data-site="portfolio"])) .askLinks {
+  font: 400 clamp(1rem, 1.8vw, 1.625rem) / 1.4 var(--wide);
+}
+:global(body:has([data-site="portfolio"])) .slab {
+  transform: skewX(var(--slant));
+}
+/* The faces are wider than Syne. */
+:global(body:has([data-site="portfolio"])) .slab > p:last-child {
+  font-weight: 400;
+  font-size: min(calc(100vw / var(--chars, 5)), 30svh);
+}
