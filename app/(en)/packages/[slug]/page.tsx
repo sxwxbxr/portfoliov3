@@ -13,6 +13,10 @@ import { PricingBlock } from "@/components/packages/PricingBlock"
 import { CheckoutSuccess } from "@/components/packages/CheckoutSuccess"
 import { TrackedLink } from "@/components/packages/TrackedLink"
 import { YouTubeEmbed } from "@/components/packages/YouTubeEmbed"
+import { Fleet } from "@/components/packages/poster/Fleet"
+import { posterFonts } from "@/components/packages/poster/fonts"
+import { stageOf } from "@/components/packages/poster/stages"
+import "@/components/packages/poster/poster.css"
 import { getPackage, getPackages } from "@/lib/packages"
 import type { Package } from "@/lib/packages/schema"
 import { pkgPath, pkgUrl } from "@/lib/packages/urls"
@@ -111,6 +115,89 @@ function FeatureList({ items }: { items: string[] }) {
   )
 }
 
+const btn = "control inline-flex items-center gap-1 py-2.5 pr-4 pl-5 text-sm"
+const chev = <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+
+function BackLink() {
+  return (
+    <Link
+      href={pkgPath("/")}
+      className="annotate inline-flex items-center gap-1.5 transition-colors duration-150 hover:text-fg"
+    >
+      <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+      {copy.packages.backToOverview}
+    </Link>
+  )
+}
+
+/** Thanks a buyer who comes back from the checkout. */
+function CheckoutNote({ pkg }: { pkg: Package }) {
+  if (!pkg.pro) return null
+  return (
+    <Suspense fallback={null}>
+      <CheckoutSuccess
+        name={pkg.pro.name}
+        docsHref={pkg.docs ? pkgPath(`/${pkg.slug}/docs`) : pkg.links.docs}
+      />
+    </Suspense>
+  )
+}
+
+function PackageLinks({ pkg }: { pkg: Package }) {
+  return (
+    <div className="flex flex-wrap gap-3">
+      {(pkg.docs || pkg.links.docs) && (
+        <TrackedLink
+          // Own docs open on this site (and host); only external docs leave it.
+          href={pkg.docs ? pkgPath(`/${pkg.slug}/docs`) : pkg.links.docs!}
+          event="docs_click"
+          data={{ package: pkg.slug }}
+          className={btn + " control-primary"}
+        >
+          {copy.packages.docs}
+          {chev}
+        </TrackedLink>
+      )}
+      {pkg.demoUrl && (
+        <Link href={pkgPath(pkg.demoUrl)} className={btn}>
+          {copy.packages.liveDemo}
+          {chev}
+        </Link>
+      )}
+      {pkg.links.github && (
+        <TrackedLink href={pkg.links.github} className={btn}>
+          {copy.packages.github}
+          {chev}
+        </TrackedLink>
+      )}
+      {pkg.links.npm && (
+        <TrackedLink href={pkg.links.npm} className={btn}>
+          {copy.packages.npm}
+          {chev}
+        </TrackedLink>
+      )}
+      {pkg.links.pypi && (
+        <TrackedLink href={pkg.links.pypi} className={btn}>
+          {copy.packages.pypi}
+          {chev}
+        </TrackedLink>
+      )}
+      {pkg.links.changelog && (
+        <TrackedLink href={pkg.links.changelog} className={btn}>
+          {copy.packages.changelog}
+          {chev}
+        </TrackedLink>
+      )}
+    </div>
+  )
+}
+
+/** The part of the search title after the name, without its bracket: "Cosine – docs search (no server)". */
+function shortLine(pkg: Package): string {
+  const [, line = pkg.tagline] = (pkg.seoTitle ?? "").split(" – ")
+  return line.replace(/\s*\([^)]*\)/g, "")
+}
+
 export default async function PackagePage({ params }: Props) {
   const { slug } = await params
   const pkg = getPackage(slug)
@@ -127,91 +214,48 @@ export default async function PackagePage({ params }: Props) {
       ? [copy.packages.everythingInFree, ...highlights.pro]
       : []
     : (pkg.features.pro ?? [])
-  const btn = "control inline-flex items-center gap-1 py-2.5 pr-4 pl-5 text-sm"
-  const chev = <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+  const Stage = stageOf(pkg.slug)
 
-  return (
+  const page = (
     <PageLayout>
       <JsonLd data={structuredData(pkg)} />
 
       {/* Above the fold: no scroll-reveal, so the largest paint does not wait for hydration. */}
-      <header className="sheet pt-10 pb-16 md:pt-16 md:pb-24">
-        <div className="flex flex-col items-start gap-8">
-          <Link
-            href={pkgPath("/")}
-            className="annotate inline-flex items-center gap-1.5 transition-colors duration-150 hover:text-fg"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            {copy.packages.backToOverview}
-          </Link>
-
-          {pkg.pro && (
-            <Suspense fallback={null}>
-              <CheckoutSuccess
-                name={pkg.pro.name}
-                docsHref={pkg.docs ? pkgPath(`/${pkg.slug}/docs`) : pkg.links.docs}
-              />
-            </Suspense>
-          )}
-
-          <div className="flex flex-col items-start gap-5">
+      {Stage ? (
+        <>
+          <div className="poster-top">
+            <BackLink />
             <PackageBadges pkg={pkg} />
-            <h1 className="display text-balance">
-              {pkg.name}
-              <span className="headline-sub">{pkg.tagline}</span>
-            </h1>
+            <CheckoutNote pkg={pkg} />
           </div>
+          <Stage>
+            <div className="poster-get">
+              <InstallCommand command={pkg.install} packageSlug={pkg.slug} />
+              <PackageLinks pkg={pkg} />
+            </div>
+          </Stage>
+        </>
+      ) : (
+        <header className="sheet pt-10 pb-16 md:pt-16 md:pb-24">
+          <div className="flex flex-col items-start gap-8">
+            <BackLink />
+            <CheckoutNote pkg={pkg} />
 
-          <InstallCommand command={pkg.install} packageSlug={pkg.slug} />
+            <div className="flex flex-col items-start gap-5">
+              <PackageBadges pkg={pkg} />
+              <h1 className="display text-balance">
+                {pkg.name}
+                <span className="headline-sub">{pkg.tagline}</span>
+              </h1>
+            </div>
 
-          <div className="flex flex-wrap gap-3">
-            {(pkg.docs || pkg.links.docs) && (
-              <TrackedLink
-                // Own docs open on this site (and host); only external docs leave it.
-                href={pkg.docs ? pkgPath(`/${pkg.slug}/docs`) : pkg.links.docs!}
-                event="docs_click"
-                data={{ package: pkg.slug }}
-                className={btn + " control-primary"}
-              >
-                {copy.packages.docs}
-                {chev}
-              </TrackedLink>
-            )}
-            {pkg.demoUrl && (
-              <Link href={pkgPath(pkg.demoUrl)} className={btn}>
-                {copy.packages.liveDemo}
-                {chev}
-              </Link>
-            )}
-            {pkg.links.github && (
-              <TrackedLink href={pkg.links.github} className={btn}>
-                {copy.packages.github}
-                {chev}
-              </TrackedLink>
-            )}
-            {pkg.links.npm && (
-              <TrackedLink href={pkg.links.npm} className={btn}>
-                {copy.packages.npm}
-                {chev}
-              </TrackedLink>
-            )}
-            {pkg.links.pypi && (
-              <TrackedLink href={pkg.links.pypi} className={btn}>
-                {copy.packages.pypi}
-                {chev}
-              </TrackedLink>
-            )}
-            {pkg.links.changelog && (
-              <TrackedLink href={pkg.links.changelog} className={btn}>
-                {copy.packages.changelog}
-                {chev}
-              </TrackedLink>
-            )}
+            <InstallCommand command={pkg.install} packageSlug={pkg.slug} />
+            <PackageLinks pkg={pkg} />
           </div>
-        </div>
-      </header>
+        </header>
+      )}
 
-      <section className="sheet pb-16 md:pb-24">
+      <section className="sheet package-about pb-16 md:pb-24">
         <ProseMarkdown>{pkg.description}</ProseMarkdown>
       </section>
 
@@ -226,7 +270,11 @@ export default async function PackagePage({ params }: Props) {
             <div className="mt-4 flex min-w-0 flex-col gap-3">
               {pkg.code.title && <p className="annotate">{pkg.code.title}</p>}
               <div className="well overflow-hidden p-1.5">
-                <pre className="overflow-x-auto rounded-md p-4 font-mono text-[13px] leading-relaxed text-fg">
+                <pre
+                  tabIndex={0}
+                  aria-label={pkg.code.title ?? s.code.title}
+                  className="overflow-x-auto rounded-md p-4 font-mono text-[13px] leading-relaxed text-fg"
+                >
                   <code>{pkg.code.snippet}</code>
                 </pre>
               </div>
@@ -271,7 +319,7 @@ export default async function PackagePage({ params }: Props) {
                 )}
               </div>
               {pkg.comparison && pkg.comparison.length > 0 && (
-                <div className="cast relative overflow-x-auto p-2">
+                <div role="region" aria-label={s.comparison.title} tabIndex={0} className="cast relative overflow-x-auto p-2">
                     <table className="w-full min-w-[480px] border-collapse text-left text-sm">
                       <thead>
                         <tr className="annotate">
@@ -311,7 +359,7 @@ export default async function PackagePage({ params }: Props) {
 
       {!highlights && pkg.comparison && pkg.comparison.length > 0 && (
         <Block label={s.comparison.label} title={s.comparison.title} sub={s.comparison.sub}>
-          <div className="cast relative overflow-x-auto p-2">
+          <div role="region" aria-label={s.comparison.title} tabIndex={0} className="cast relative overflow-x-auto p-2">
             <table className="w-full min-w-[480px] border-collapse text-left text-sm">
               <thead>
                 <tr className="annotate">
@@ -484,6 +532,23 @@ export default async function PackagePage({ params }: Props) {
           </div>
         </Block>
       )}
+
+      {Stage && (
+        <Block label={copy.packages.allPackages} title={copy.packages.allPackages}>
+          <Fleet
+            current={pkg.slug}
+            entries={getPackages().map((p) => ({ slug: p.slug, name: p.name, line: shortLine(p) }))}
+          />
+        </Block>
+      )}
     </PageLayout>
+  )
+
+  return Stage ? (
+    <div data-look="poster" className={posterFonts}>
+      {page}
+    </div>
+  ) : (
+    page
   )
 }
