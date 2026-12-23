@@ -114,7 +114,7 @@ export function PricingBlock({
               <div>
                 {amount !== undefined ? (
                   <>
-                    <p className="text-4xl tracking-tight tabular text-fg">
+                    <p className="price text-4xl tracking-tight tabular text-fg">
                       {money(amount)}
                     </p>
                     <p className="annotate mt-1">

@@ -11,6 +11,10 @@ comment above the `localFont` calls in `app/layout.tsx` for why.
 | `JetBrainsMono-Variable-latin.woff2` | JetBrains Mono | 100–800 | https://fonts.google.com/specimen/JetBrains+Mono |
 | `Syne-Variable-latin.woff2` | Syne (display face of the portfolio's light-console theme, `[data-site="portfolio"]`) | 400–800 | https://fonts.google.com/specimen/Syne |
 | `SourceSerif4-Variable-latin.woff2` | Source Serif 4 (headings on physio.sweber.dev, loaded in `app/physio/layout.tsx`) | 500–700 | https://fonts.google.com/specimen/Source+Serif+4 |
+| `DelaGothicOne-latin.woff2` | Dela Gothic One (poster look of the package pages, `components/packages/poster`) | 400 | https://fonts.google.com/specimen/Dela+Gothic+One |
+| `KronaOne-latin.woff2` | Krona One (poster look) | 400 | https://fonts.google.com/specimen/Krona+One |
+| `AbrilFatface-latin.woff2` | Abril Fatface (poster look) | 400 | https://fonts.google.com/specimen/Abril+Fatface |
+| `Archivo-Variable-latin.woff2` | Archivo, weight and width (poster look) | 100–900, 62–125 % | https://fonts.google.com/specimen/Archivo |
 
 ## Licence
 
@@ -28,6 +32,12 @@ the fonts are not sold on their own and the licence travels with them.
   <https://gitlab.com/bonjour-monde/fonderie/syne-typeface>
 - Source Serif 4 — Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
   <https://github.com/adobe-fonts/source-serif>
+- Dela Gothic One — Copyright 2020 The Dela Gothic Project Authors
+  <https://github.com/syakuzen/DelaGothic>
+- Krona One — Copyright (c) 2011 Sorkin Type Co, with Reserved Font Name "Krona"
+- Abril Fatface — Copyright (c) 2011 TypeTogether, with Reserved Font Names "Abril" and "Abril Fatface"
+- Archivo — Copyright 2020 The Archivo Project Authors
+  <https://github.com/Omnibus-Type/Archivo>
 
 Full licence text: <https://openfontlicense.org/open-font-license-official-text/>
 

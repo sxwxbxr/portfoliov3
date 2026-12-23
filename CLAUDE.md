@@ -42,6 +42,8 @@ App Router pages are in `app/`. Each top-level route has its own `page.tsx`. Dyn
 
 Tailwind CSS 4 with CSS variables defined in `app/globals.css` (oklch color tokens for light/dark themes). The `cn()` utility from `lib/utils.ts` merges Tailwind classes. Dark mode uses the `class` strategy via `next-themes`.
 
+Package pages with a picture of their own use the poster look: `components/packages/poster/stages.tsx` lists the packages, `poster.css` re-themes the shared classes inside `data-look="poster"`. The invoice findings on the Summand poster are checked against the validator with `npx tsx --test scripts/packages/summand-invoices.test.ts`.
+
 ### Contact form
 
 `app/api/contact/route.ts` validates with Zod, sends email via Nodemailer (SMTP), and enforces in-memory rate limiting (3 submissions/24h per IP + browser cookie). Requires env vars from `.env.local` (see `.env.local.example`).
