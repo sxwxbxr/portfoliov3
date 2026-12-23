@@ -36,6 +36,9 @@ export const PROSE = [
   "[&_td]:border-b [&_td]:border-edge-soft [&_td]:px-3 [&_td]:py-2 [&_td]:align-top",
 ].join(" ")
 
+/** A note to the editor on top of a file, e.g. an open TODO. ReactMarkdown would print it. */
+const LEADING_NOTE = /^<!--[\s\S]*?-->\s*/
+
 export function ProseMarkdown({
   children,
   className = "measure",
@@ -61,7 +64,7 @@ export function ProseMarkdown({
           ...components,
         }}
       >
-        {children}
+        {children.replace(LEADING_NOTE, "")}
       </ReactMarkdown>
     </div>
   )
